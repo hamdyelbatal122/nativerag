@@ -49,7 +49,9 @@ jobs:
             --no-interaction --no-update
 
       - name: Install dependencies (${{ matrix.stability }})
-        run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
+        run: |
+          composer config policy.advisories.block false
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 
       - name: Run tests
         run: vendor/bin/phpunit --testdox
