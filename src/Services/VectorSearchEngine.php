@@ -13,7 +13,10 @@ class VectorSearchEngine
     /** @var array<int, bool> */
     protected static array $registeredPdoIds = [];
 
-    /** @param  array<float>|array<int, float>  $queryEmbedding */
+    /**
+     * @param  array<float>|array<int, float>  $queryEmbedding
+     * @return Collection<int, NativeRagEmbedding>
+     */
     public function search(array $queryEmbedding, int $limit = 5, ?float $minScore = null): Collection
     {
         $strategy = config('nativerag.embeddings.search_strategy', 'database');
@@ -26,9 +29,13 @@ class VectorSearchEngine
         return $this->searchViaCollection($queryEmbedding, $limit, $minScore);
     }
 
-    /** @param  array<float>  $queryEmbedding */
+    /**
+     * @param  array<float>  $queryEmbedding
+     * @return Collection<int, NativeRagEmbedding>
+     */
     protected function searchViaCollection(array $queryEmbedding, int $limit, float $minScore): Collection
     {
+        /** @var Collection<int, NativeRagEmbedding> $results */
         $results = collect();
 
         foreach (NativeRagEmbedding::query()->cursor() as $record) {
@@ -49,7 +56,10 @@ class VectorSearchEngine
         return $results->sortByDesc('similarity')->take($limit)->values();
     }
 
-    /** @param  array<float>  $queryEmbedding */
+    /**
+     * @param  array<float>  $queryEmbedding
+     * @return Collection<int, NativeRagEmbedding>
+     */
     protected function searchViaDatabase(array $queryEmbedding, int $limit, float $minScore): Collection
     {
         $connection = DB::connection(config('nativerag.embeddings.connection'));
@@ -145,7 +155,10 @@ class VectorSearchEngine
         return $dotProduct / (sqrt($normA) * sqrt($normB));
     }
 
-    /** @param  array<float>  $queryEmbedding */
+    /**
+     * @param  array<float>  $queryEmbedding
+     * @return Collection<int, NativeRagEmbedding>
+     */
     public function searchHybrid(array $queryEmbedding, string $queryText, int $limit = 5, ?float $minScore = null, int $rrfK = 60): Collection
     {
         $candidateLimit = max($limit * 3, 20);
